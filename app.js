@@ -196,8 +196,12 @@ const state = { leads: [], pendentes: [], perfis: [], user: null, busca: '', fil
 let store;
 const porId = id => state.leads.find(l => l.id === id);
 const souAdmin = () => state.user?.papel === 'admin';
-const nomeDe = id => state.perfis.find(p => p.id === id)?.nome || 'Vendedor sem nome';
-const vendedores = () => state.perfis.filter(p => p.ativo !== false && p.nome).sort((a, b) => a.nome.localeCompare(b.nome));
+// Quem ainda não entrou no CRM não tem nome: aparece pelo e-mail até informar o nome.
+const nomePerfil = p => p?.nome || (p?.email ? `${p.email.split('@')[0]} (ainda não entrou)` : 'Vendedor sem nome');
+const nomeDe = id => nomePerfil(state.perfis.find(p => p.id === id));
+const vendedores = () => state.perfis.filter(p => p.ativo !== false)
+  .map(p => ({ ...p, nome: nomePerfil(p) }))
+  .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
 
 function substituirLead(novo) {
   const i = state.leads.findIndex(l => l.id === novo.id);
